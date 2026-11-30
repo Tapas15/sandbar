@@ -29,14 +29,14 @@ function runSession(hermesExit: number): { exitCode: number; stdout: string; log
   const log = join(root, "calls.log");
   mkdirSync(bin, { recursive: true });
 
-  // Stand-in for xfce4-session: the script reads DBUS_SESSION_BUS_ADDRESS from its /proc environ.
-  const xfce = Bun.spawn({
+  // Stand-in for plasmashell: the script reads DBUS_SESSION_BUS_ADDRESS from its /proc environ.
+  const plasma = Bun.spawn({
     cmd: ["sleep", "30"],
     env: { PATH: "/usr/bin:/bin", DBUS_SESSION_BUS_ADDRESS: "unix:path=/tmp/sandbar-test-bus" },
   });
-  spawned.push(xfce);
+  spawned.push(plasma);
 
-  writeExecutable(join(bin, "pgrep"), `printf '%s\\n' ${xfce.pid}`);
+  writeExecutable(join(bin, "pgrep"), `printf '%s\\n' ${plasma.pid}`);
   writeExecutable(join(bin, "hermes"), `printf 'hermes %s\\n' "$*" >> "${log}"\nexit ${hermesExit}`);
   writeExecutable(join(bin, "bash"), `printf 'bash\\n' >> "${log}"\nexit 0`);
 

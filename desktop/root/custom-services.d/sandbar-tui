@@ -1,5 +1,5 @@
 #!/usr/bin/with-contenv bash
-# Start only after Webtop's X server and XFCE session are ready (spike finding 1).
+# Start only after Webtop's X server and KDE Plasma session are ready (spike finding 1).
 set -e
 
 # Shared seats expose only the viewer; legacy ttyd remains unchanged otherwise.
@@ -9,7 +9,7 @@ fi
 
 # xdotool is installed by this image; unlike xdpyinfo it is guaranteed to exist here.
 until DISPLAY=:1 xdotool getdisplaygeometry >/dev/null 2>&1 \
-  && pgrep -u abc xfce4-session >/dev/null 2>&1; do
+  && pgrep -u abc plasmashell >/dev/null 2>&1; do
   sleep 1
 done
 

@@ -24,8 +24,8 @@ RUN apt-get update \
 COPY browser-control/native-input.c ./
 RUN gcc -O2 -Wall -Wextra -Werror -std=c11 native-input.c -o native-input -lxdo -lX11 -lXtst
 
-# Sandbar desktop image. Webtop supplies XFCE, Xvfb :1, and s6.
-FROM lscr.io/linuxserver/webtop:debian-xfce
+# Sandbar desktop image. Webtop supplies KDE Plasma, Xvfb :1, and s6.
+FROM lscr.io/linuxserver/webtop:debian-kde
 
 ARG TARGETARCH
 
@@ -36,7 +36,7 @@ LABEL org.opencontainers.image.source="https://github.com/jdrolls/sandbar" \
       io.sandbar.shared-browser="shared-seat-v1" \
       io.sandbar.shared-viewer="viewer-lock-v1"
 
-# All build-time installers intentionally run as root; XFCE itself remains abc.
+# All build-time installers intentionally run as root; Plasma itself remains abc.
 USER root
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
@@ -45,8 +45,9 @@ SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 # credential fill, attach and detach, and an attach fails closed without it.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        curl git python3 python3-venv tmux jq xz-utils \
+        bash curl git python3 python3-venv tmux jq xz-utils \
         at-spi2-core dbus-x11 xdotool wmctrl scrot xsel \
+        kde-plasma-desktop kwin-x11 \
         ripgrep ffmpeg chromium \
     && rm -rf /var/lib/apt/lists/*
 

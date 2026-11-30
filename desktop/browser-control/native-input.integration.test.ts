@@ -320,7 +320,7 @@ async function main() {
   await xdotool(["windowmove", foreign.xid, String(point.x - 100), String(point.y - 80)]);
   await activate(target.xid);
   await xdotool(["windowraise", foreign.xid]);
-  // XFCE may focus a newly raised window under the pointer. Restore keyboard
+  // Plasma may focus a newly raised window under the pointer. Restore keyboard
   // focus without raising the target; retain the foreign pointer occlusion.
   await xdotool(["windowfocus", "--sync", target.xid]);
   if ((await xdotool(["getwindowfocus"])).trim() !== target.xid) fail("could not focus target beneath foreign overlay");

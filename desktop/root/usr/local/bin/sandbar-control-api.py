@@ -141,10 +141,10 @@ class SandbarControlHandler(BaseHTTPRequestHandler):
         if not supplied or not hmac.compare_digest(supplied, token):
             self.send_response(401)
             self.send_header("WWW-Authenticate", 'Bearer realm="sandbar-control"')
-            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Cache-Control", "no-store")
             data = json.dumps({"error": "Unauthorized."}, separators=(",", ":")).encode("utf-8")
             self.send_header("Content-Length", str(len(data)))
-            self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(data)
             return False

@@ -29,7 +29,7 @@ function runService(environment: Record<string, string> = {}): { exitCode: numbe
   executable(directory, "sleep", "printf 'sleep %s\\n' \"$*\" >> \"$SANDBAR_TEST_LOG\"\n");
   executable(directory, "xdotool", "printf 'xdotool %s\\n' \"$*\" >> \"$SANDBAR_TEST_LOG\"\necho '1920 1080'\n");
   executable(directory, "pgrep", `printf 'pgrep %s\\n' "$*" >> "$SANDBAR_TEST_LOG"
-if [ "$*" = "-u abc xfce4-session" ]; then exit 0; fi
+if [ "$*" = "-u abc plasmashell" ]; then exit 0; fi
 if [ "$*" = "-u abc -x chromium" ] && [ "\${SANDBAR_TEST_EXISTING_BROWSER:-0}" = "1" ]; then exit 0; fi
 if [ "$*" = "-u abc -x chromium" ]; then exit 1; fi
 `);

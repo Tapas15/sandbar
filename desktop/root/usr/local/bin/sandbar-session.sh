@@ -15,20 +15,39 @@ EOF
   exec bash
 fi
 
-# Hermes must share XFCE's session D-Bus, not a root or newly-created bus.
-xfce_pid="$(pgrep -u abc -o xfce4-session || true)"
-if [ -z "$xfce_pid" ] || [ ! -r "/proc/$xfce_pid/environ" ]; then
+# Hermes must share KDE Plasma's session D-Bus, not a root or newly-created bus.
+plasma_pid="$(pgrep -u abc -o plasmashell || true)"
+if [ -z "$plasma_pid" ] || [ ! -r "/proc/$plasma_pid/environ" ]; then
   echo "Sandbar desktop session is not ready; reconnect in a moment."
   exec bash
 fi
 
-DBUS_SESSION_BUS_ADDRESS="$(tr '\0' '\n' < "/proc/$xfce_pid/environ" \
+DBUS_SESSION_BUS_ADDRESS="$(tr '\0' '\n' < "/proc/$plasma_pid/environ" \
   | sed -n 's/^DBUS_SESSION_BUS_ADDRESS=//p' | head -n 1)"
 if [ -z "$DBUS_SESSION_BUS_ADDRESS" ]; then
-  echo "Sandbar could not find the XFCE session bus; reconnect in a moment."
+  echo "Sandbar could not find the Plasma session bus; reconnect in a moment."
   exec bash
 fi
 export DBUS_SESSION_BUS_ADDRESS
+
+# Map LLM_* runtime env vars into Hermes config so Hermes connects to KiloCode
+# without interactive setup on fresh installs.
+mkdir -p /config/.hermes
+if [ -n "${LLM_API_KEY:-}" ]; then
+  provider="${LLM_PROVIDER:-kilocode}"
+  model="${LLM_MODEL:-kilo-auto/free}"
+  base_url="${LLM_BASE_URL:-https://api.kilo.ai/api/gateway}"
+  # Write API key to Hermes .env
+  printf '%s=%s\n' "${provider^^}_API_KEY" "$LLM_API_KEY" > /config/.hermes/.env
+  # Write provider/model/base_url to Hermes config.yaml
+  cat > /config/.hermes/config.yaml <<CFG
+provider: "${provider}"
+default: "${model}"
+base_url: "${base_url}"
+CFG
+  chown abc:abc /config/.hermes/.env /config/.hermes/config.yaml
+  chmod 600 /config/.hermes/.env
+fi
 
 provider_is_configured() {
   # A template config.yaml is not evidence of setup (spike finding 8).

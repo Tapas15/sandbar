@@ -27,7 +27,7 @@ for sandbar_chromium_flag in ${CHROMIUM_FLAGS:-}; do
 done
 
 until DISPLAY=:1 xdotool getdisplaygeometry >/dev/null 2>&1 \
-  && pgrep -u abc xfce4-session >/dev/null 2>&1; do
+  && pgrep -u abc plasmashell >/dev/null 2>&1; do
   sleep 1
 done
 
